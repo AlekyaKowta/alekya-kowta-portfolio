@@ -1,5 +1,9 @@
 /* ── Theme tokens ───────────────────────────────────────── */
 
+:root {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 :root,
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -105,8 +109,10 @@ img {
 .job-dates,
 .job-location,
 .chips li,
-.project-kicker,
-.project-link,
+.card-top,
+.award,
+.tags li,
+.metric-label,
 .more-stack,
 .more-links a,
 .skill-row dt,
@@ -578,199 +584,611 @@ figcaption,
   margin-top: 0.2rem;
 }
 
-/* ── Projects ───────────────────────────────────────────── */
+/* ── Projects (bento grid) ──────────────────────────────── */
 
-.project-grid {
+.bento {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1px;
-  background: var(--line);
-  border: 1px solid var(--line);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.5rem);
 }
 
-.project-card {
+.card {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
-  padding: 2rem;
+  padding: clamp(1.4rem, 2.4vw, 2rem);
   background: var(--bg);
-  text-decoration: none;
-  color: var(--text);
-  transition: background-color 0.25s ease;
-}
-
-.project-card:first-child {
-  grid-column: 1 / -1;
-}
-
-.project-card:first-child h3 {
-  font-size: 2.2rem;
-}
-
-/* Keep an odd card out at the end from leaving a gap beside it */
-.project-card:last-child:nth-child(even) {
-  grid-column: 1 / -1;
-}
-
-/* Featured card with a demo video: text left, video right */
-.project-card.has-media {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  gap: 2rem;
-  align-items: center;
-}
-
-.project-body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-}
-
-.project-video {
-  position: relative;
-  z-index: 1; /* sit above the card-wide link so the controls stay clickable */
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  background: #000;
   border: 1px solid var(--line);
+  border-radius: 2px;
+  transition: transform 0.5s var(--ease), border-color 0.5s var(--ease), box-shadow 0.5s var(--ease);
 }
 
-.project-card.is-linked:hover {
-  background: var(--bg-raised);
+.card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+  box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.45);
 }
 
-.project-card.is-linked:hover h3 {
-  color: var(--accent);
-}
-
-.card-link {
-  color: inherit;
-  text-decoration: none;
-}
-
-.card-link::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-
-.card-link:focus-visible {
-  outline: none;
-}
-
-.card-link:focus-visible::after {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-
-.project-figure {
-  position: relative;
-  z-index: 1; /* above the card-wide link so it opens the image */
-  /* Basis 0: the figure adds no height of its own, it only fills
-     whatever space the taller card beside it leaves in the row */
-  flex: 1 1 0;
-  min-height: 150px;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  text-decoration: none;
-}
-
-.project-figure-frame {
-  position: relative;
-  flex: 1 1 0;
-  min-height: 0;
-}
-
-/* Absolutely positioned so the image's own size never stretches the row */
-.project-figure img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center;
-  transition: opacity 0.2s ease;
-}
-
-.project-figure:hover img {
-  opacity: 0.85;
-}
-
-.project-figure span {
-  text-align: center;
-  font-family: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
-  font-size: 0.72rem;
-  color: var(--muted);
-}
-
-.project-figure:hover span {
-  color: var(--accent);
-}
-
-.card-extra-links {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  gap: 1rem;
-}
-
-.card-extra-links a {
-  font-family: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
-  font-size: 0.78rem;
-  color: var(--accent);
-  text-decoration: none;
-}
-
-.card-extra-links a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.project-top {
+.card-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-}
-
-.project-kicker {
   font-size: 0.72rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
+  margin-bottom: 1.25rem;
 }
 
-.project-kicker.is-award {
+.card-num {
   color: var(--accent);
 }
 
-.project-link {
-  font-size: 0.75rem;
+.award {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.35;
   color: var(--accent);
-  white-space: nowrap;
-  transition: transform 0.2s ease;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
 }
 
-.project-card.is-linked:hover .project-link {
+.award::before {
+  content: '✦';
+  font-size: 0.8em;
+}
+
+.card-title {
+  font-size: clamp(1.4rem, 2.3vw, 1.85rem);
+  line-height: 1.15;
+  margin-bottom: 0.75rem;
+}
+
+.card-desc {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1.25rem 0 1.5rem;
+}
+
+.tags li {
+  font-size: 0.7rem;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--chip-bg);
+  color: var(--muted);
+}
+
+.card-links {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+}
+
+/* Text link with a growing underline */
+.link-u {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.link-u::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.6rem;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0.25);
+  transform-origin: left;
+  transition: transform 0.45s var(--ease);
+}
+
+.link-u:hover::after,
+.link-u:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.link-u .ext {
+  transition: transform 0.35s var(--ease);
+}
+
+.link-u:hover .ext {
   transform: translate(2px, -2px);
 }
 
-.project-card h3 {
-  font-size: 1.55rem;
-  transition: color 0.2s ease;
+/* "What I did": a panel that slides up over its own card */
+.card {
+  overflow: hidden;
 }
 
-.project-card p {
+.details-trigger {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 36px;
+  margin-top: 1rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-family: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.details-trigger::before {
+  content: '+';
+  font-size: 1rem;
+  line-height: 1;
+  transition: transform 0.3s var(--ease);
+}
+
+.details-trigger:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.details-trigger:hover::before {
+  transform: rotate(90deg);
+}
+
+.details-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1.4rem, 2.4vw, 2rem);
+  overflow: hidden;
+  background: var(--bg);
+  border-top: 2px solid var(--accent);
+  transform: translateY(101%);
+  visibility: hidden;
+  transition: transform 0.55s var(--ease), visibility 0s linear 0.55s;
+}
+
+:root[data-theme='dark'] .card--feature .details-panel {
+  background: #090b0e;
+}
+
+/* AskWRI: the panel covers the whole wide card, so keep lines readable */
+.card--feature .details-panel {
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.card--feature .details-panel p {
+  max-width: 52rem;
+}
+
+.details-panel.is-open {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.55s var(--ease);
+}
+
+.details-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.details-close {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: none;
+  color: var(--text);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.3s ease, color 0.3s ease, transform 0.4s var(--ease);
+}
+
+.details-close:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: rotate(90deg);
+}
+
+.details-title {
+  font-size: 1.35rem;
+  margin: 0.75rem 0 0.25rem;
+}
+
+.details-panel p,
+.details-sheet p {
+  margin-top: 0.85rem;
+  font-size: 0.92rem;
+  line-height: 1.7;
   color: var(--muted);
-  font-size: 0.95rem;
-  flex: 1;
 }
 
-/* With a figure below, let the figure take the spare height instead */
-.project-card p:has(+ .project-figure) {
-  flex: none;
+.card-role {
+  padding-left: 0.9rem;
+  border-left: 2px solid var(--accent);
+  color: var(--text) !important;
+}
+
+.card-role strong {
+  font-weight: 600;
+}
+
+/* Phones: details open as a bottom sheet instead of inside the card */
+.details-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(10, 11, 14, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.details-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.details-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 51;
+  max-height: 85vh;
+  max-height: 85dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.6rem 1.25rem calc(1.75rem + env(safe-area-inset-bottom));
+  background: var(--bg-raised);
+  color: var(--text);
+  border-top: 2px solid var(--accent);
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -20px 50px -20px rgba(0, 0, 0, 0.45);
+  transform: translateY(100%);
+  visibility: hidden;
+  transition: transform 0.45s var(--ease), visibility 0s linear 0.45s;
+}
+
+.details-sheet.is-open {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.45s var(--ease);
+}
+
+.sheet-handle {
+  width: 40px;
+  height: 4px;
+  margin: 0 auto 0.6rem;
+  border-radius: 2px;
+  background: var(--muted);
+  opacity: 0.45;
+}
+
+.details-sheet .details-head {
+  position: sticky;
+  top: -0.6rem;
+  z-index: 1;
+  margin: 0 -1.25rem;
+  padding: 0.4rem 1.25rem;
+  background: var(--bg-raised);
+}
+
+.details-sheet .details-close {
+  width: 44px;
+  height: 44px;
+}
+
+@media (max-width: 720px) {
+  .details-trigger {
+    min-height: 44px;
+  }
+}
+
+/* Metrics: large numbers for key results */
+.metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 2.25rem;
+  margin: 1.5rem 0 0.5rem;
+}
+
+.metric-value {
+  display: block;
+  font-family: 'Shippori Mincho', Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(2.2rem, 4.2vw, 3.4rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+}
+
+.metric-label {
+  display: block;
+  margin-top: 0.45rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.shift {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.shift .from {
+  color: var(--muted);
+  opacity: 0.6;
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.shift .to-arrow {
+  font-family: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+
+/* 01: featured, full width; follows the light/dark theme */
+.card--feature {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(1.5rem, 3.5vw, 3rem);
+  padding: clamp(1rem, 2vw, 1.5rem);
+}
+
+:root[data-theme='dark'] .card--feature {
+  background: #090b0e;
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(0.5rem, 1.5vw, 1.25rem) clamp(0.5rem, 1.5vw, 1.25rem) clamp(0.5rem, 1.5vw, 1rem) 0;
+}
+
+.card--feature .card-title {
+  font-size: clamp(2rem, 3.4vw, 2.6rem);
+}
+
+.media {
+  align-self: center;
+  width: 100%;
+  overflow: hidden;
+}
+
+.media video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: #000;
+}
+
+.media figcaption {
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0.7rem 0.1rem 0;
+  background: transparent;
+}
+
+/* 02 RTX & 03 Debatrium: prominent pair */
+.card--rtx {
+  grid-column: 1 / span 7;
+}
+
+.card--deb {
+  grid-column: 8 / -1;
+}
+
+/* Neuromorphic "spike" bars (decorative) */
+.spikes {
+  height: 92px;
+  margin: -0.25rem 0 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(32, 1fr);
+  align-items: end;
+  gap: 3px;
+  border-bottom: 1px solid var(--line);
+}
+
+.spikes i {
+  display: block;
+  height: var(--h);
+  background: var(--indigo);
+  opacity: 0.55;
+  transition: background 0.5s ease;
+}
+
+.spikes i.on {
+  background: var(--accent);
+  opacity: 0.9;
+}
+
+:root[data-theme='dark'] .spikes i:not(.on) {
+  background: #7a96c4;
+  opacity: 0.4;
+}
+
+.card-img {
+  display: block;
+  margin: -0.25rem 0 1.4rem;
+  border: 1px solid var(--line);
+  background: #fff;
+  overflow: hidden;
+  text-decoration: none;
+}
+
+.card-img img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1990 / 1480;
+  object-fit: cover;
+  transition: transform 0.8s var(--ease);
+}
+
+.card--deb:hover .card-img img {
+  transform: scale(1.025);
+}
+
+.card-img span {
+  display: block;
+  font-family: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0.5rem 0.7rem;
+  border-top: 1px solid var(--line);
+  background: var(--bg-raised);
+}
+
+.card-img:hover span {
+  color: var(--accent);
+}
+
+/* 04–07: compact cards with a typographic glyph */
+.card--sm {
+  grid-column: span 6;
+}
+
+.card--sm:nth-child(4) { grid-column: 1 / span 5; }
+.card--sm:nth-child(5) { grid-column: 6 / -1; }
+.card--sm:nth-child(6) { grid-column: 1 / span 7; }
+.card--sm:nth-child(7) { grid-column: 8 / -1; }
+
+.glyph {
+  height: 104px;
+  margin: -0.25rem 0 1.25rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.glyph-big {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding-bottom: 0.5rem;
+  font-family: 'Shippori Mincho', Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(2.4rem, 4.2vw, 3.3rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+}
+
+.glyph-big small {
+  display: block;
+  max-width: 14rem;
+  margin-top: 0.4rem;
+  white-space: normal;
+  font-family: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+  font-weight: 400;
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.glyph svg {
+  flex: 0 1 auto;
+  height: 100%;
+  width: auto;
+  max-width: 40%;
+  color: var(--indigo);
+}
+
+:root[data-theme='dark'] .glyph svg {
+  color: #7a96c4;
+}
+
+.glyph .glyph-hl {
+  stroke: var(--accent);
+}
+
+.glyph .glyph-fill {
+  fill: var(--accent);
+}
+
+/* Reveal on scroll (only hides cards once JS has set it up) */
+.reveal-ready .reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s var(--ease), transform 0.7s var(--ease), border-color 0.5s var(--ease), box-shadow 0.5s var(--ease);
+}
+
+.reveal-ready .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.reveal-ready .reveal.is-visible:hover {
+  transform: translateY(-4px);
+}
+
+@media (max-width: 1024px) {
+  .card--feature {
+    grid-template-columns: 1fr;
+  }
+
+  .card-body {
+    padding: 0.5rem;
+  }
+
+  .card--rtx,
+  .card--deb {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 720px) {
+  .card--sm,
+  .card--sm:nth-child(n) {
+    grid-column: 1 / -1;
+  }
 }
 
 .more-list li {
@@ -967,23 +1385,6 @@ figcaption {
   .skill-row {
     grid-template-columns: 1fr;
     gap: 0.5rem;
-  }
-
-  .project-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .project-card {
-    padding: 1.5rem;
-  }
-
-  .project-card:first-child h3 {
-    font-size: 1.8rem;
-  }
-
-  .project-card.has-media {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
   }
 
   .more-list li {

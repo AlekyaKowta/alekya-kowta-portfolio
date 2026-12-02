@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import './App.css';
 
 // Art images (a-image)
@@ -48,73 +49,118 @@ const experience = [
 
 const featuredProjects = [
   {
+    id: 'askwri',
+    variant: 'feature',
+    label: 'Featured',
+    award: 'AWS Breaking Barriers 2026 · DC Finalist',
     title: 'AskWRI',
-    kicker: 'AWS Breaking Barriers 2026 · DC Finalist',
-    stack: ['Amazon Bedrock', 'AgentCore', 'Claude', 'Aurora pgvector', 'Lambda', 'Terraform', 'Next.js'],
     description:
-      "A cited research assistant over the World Resources Institute's 580+ publications, built by team DefinitelyNotAI; I designed the architecture and built much of the application. Every sentence is checked against its source passage and a Bedrock Guardrails grounding check, then cited to the exact PDF page; when WRI's research doesn't answer the question, it declines instead of guessing. Includes deep-research briefings, fact-checking of drafts, searchable charts and maps, a citation map, and answers in Spanish, Portuguese and Bahasa Indonesia. Agent on AgentCore Runtime with tools behind AgentCore Gateway, hybrid search with reranking over Aurora pgvector. Evaluation: 100% of figures cited, 92% recall@5, ~5¢ per answer.",
-    github: 'https://github.com/jayparmar16/DefinitelyNotAI',
-    award: true,
+      'Cited research assistant over 580+ World Resources Institute publications. Every sentence is cited to the exact PDF page.',
+    metrics: [
+      { value: '92%', label: 'recall@5' },
+      { value: '~5¢', label: 'per answer' },
+      { value: '580+', label: 'WRI publications' },
+    ],
+    role: "I designed the architecture and built much of the application, as part of team DefinitelyNotAI.",
+    details:
+      "A cited research assistant over the World Resources Institute's 580+ publications, built by team DefinitelyNotAI; I designed the architecture and built much of the application. Every sentence is checked against its source passage and a Bedrock Guardrails grounding check, then cited to the exact PDF page; when WRI's research doesn't answer the question, it declines instead of guessing. Includes deep-research briefings, fact-checking of drafts, searchable charts and maps, a citation map, and answers in Spanish, Portuguese and Bahasa Indonesia. Agent on AgentCore Runtime with tools behind AgentCore Gateway, hybrid search with reranking over Aurora pgvector. Evaluation: 100% of figures cited, 92% recall@5, ~5\u00a2 per answer.",
+    stack: ['Amazon Bedrock', 'Claude', 'Aurora pgvector', 'Lambda', 'Terraform', 'Next.js'],
+    links: [{ label: 'View on GitHub', href: 'https://github.com/jayparmar16/DefinitelyNotAI' }],
     video: {
       src: '/media/askwri-demo.mp4',
       poster: '/media/askwri-poster.jpg',
-      label: 'AskWRI demo video',
+      caption: 'AskWRI — product demo',
     },
   },
   {
+    id: 'rtx',
+    variant: 'rtx',
+    label: 'Perception · Edge AI',
     title: 'RTX Autonomous Vehicle Challenge',
-    kicker: 'Raytheon AVC 2026–27 · Perception on Neuromorphic Hardware',
-    stack: ['Python', 'Keras', 'BrainChip Akida', 'YOLO', 'OpenCV', 'Docker'],
     description:
+      'Robot perception on a BrainChip Akida neuromorphic chip: a 4-bit quantized classifier and a YOLO detector.',
+    metrics: [
+      { from: '36%', value: '79%', label: 'Real-world accuracy, raised from 36% to 79%' },
+      { value: '0.996', label: 'YOLO detector mAP' },
+    ],
+    role: "I built the die/obstacle classifier and quantized it for the Akida chip, benchmarked three detectors, and built the target tracking and memory layer.",
+    details:
       "Part of GW's team in the RTX (Raytheon) Autonomous Vehicle Challenge, working on the robot's perception (\"Eyes\") on a BrainChip Akida AKD1000 neuromorphic chip. Built a die/obstacle classifier in Keras, quantized it to 4-bit and converted it for Akida 1.0 with no accuracy loss (99.9%, fits in 74 of the chip's 80 neural processors); fine-tuning on real photos lifted real-world accuracy from 36% to 79%. Benchmarked three detectors (OpenCV + classifier, BrainChip YOLO, Ultralytics YOLO): BrainChip YOLO reached 0.996 mAP and runs entirely on the chip, while Ultralytics YOLO can't convert to Akida 1.0. Also built a tracking and target-memory layer that keeps a lock on targets the judges move mid-run and re-acquires them from Leader's Intent hints.",
-    github: 'https://github.com/gwu-rtx-26-27',
+    stack: ['Python', 'Keras', 'Akida', 'OpenCV'],
+    links: [{ label: 'View on GitHub', href: 'https://github.com/gwu-rtx-26-27' }],
   },
   {
+    id: 'debatrium',
+    variant: 'deb',
+    label: 'Multi-agent',
     title: 'Debatrium',
-    kicker: 'Multi-Agent AI System',
-    stack: ['Python', 'AWS', 'GPT-4o', 'NVIDIA NIM', 'SQS', 'Redis'],
     description:
-      'A 9-agent system orchestrating GPT-4o and NVIDIA NIM models to run structured, multi-perspective debate, with an iterative feedback and quality-control loop refining agent outputs. Distributed backend on AWS: EC2 Auto Scaling Groups, 12 SQS FIFO queues with dead-letter handling, and ElastiCache Redis (Multi-AZ, TLS), secured via API Gateway and Firebase Auth.',
-    github: 'https://github.com/AlekyaKowta/multi-agent-debate-model',
+      'A 9-agent AI system running structured, multi-perspective debates on a distributed AWS backend.',
+    metrics: [{ value: '9', label: 'Cooperating agents' }],
+    details:
+      "A 9-agent system orchestrating GPT-4o and NVIDIA NIM models to run structured, multi-perspective debate, with an iterative feedback and quality-control loop refining agent outputs. Distributed backend on AWS: EC2 Auto Scaling Groups, 12 SQS FIFO queues with dead-letter handling, and ElastiCache Redis (Multi-AZ, TLS), secured via API Gateway and Firebase Auth.",
+    stack: ['Python', 'AWS', 'GPT-4o', 'NVIDIA NIM', 'SQS', 'Redis'],
+    links: [{ label: 'View on GitHub', href: 'https://github.com/AlekyaKowta/multi-agent-debate-model' }],
     image: {
       src: '/media/debatrium-architecture.png',
       alt: 'Debatrium AWS architecture: API Gateway, orchestrator, researcher, critic and judge agent pools on SQS queues with dead-letter queues, DynamoDB and Lambda flow control',
     },
   },
   {
+    id: 'carbon',
+    variant: 'sm',
+    label: 'Data · Routing',
     title: 'Carbon-Aware Freight Routing',
-    kicker: 'Data Pipeline · Routing',
+    description: 'Data pipeline and routing app over a ~960-node road network to cut estimated carbon output.',
+    glyph: { big: '~960', small: 'road-network nodes', art: 'network' },
+    details:
+      "An end-to-end data pipeline and routing application over a ~960-node road network enriched with real-world emissions and elevation data. Benchmarked multiple algorithmic approaches, improving routing efficiency while reducing estimated carbon output.",
     stack: ['Python', 'Pandas', 'PyTorch'],
-    description:
-      'An end-to-end data pipeline and routing application over a ~960-node road network enriched with real-world emissions and elevation data. Benchmarked multiple algorithmic approaches, improving routing efficiency while reducing estimated carbon output.',
-    github: 'https://github.com/JSciarillo/Multi-Objective-Reinforcement-Learning-for-Carbon-Aware-Global-Logistics',
+    links: [
+      {
+        label: 'View on GitHub',
+        href: 'https://github.com/JSciarillo/Multi-Objective-Reinforcement-Learning-for-Carbon-Aware-Global-Logistics',
+      },
+    ],
   },
   {
+    id: 'tai',
+    variant: 'sm',
+    award: '1st Place',
     title: 'Trustworthy AI Hackathon',
-    kicker: '1st Place Winner',
+    description: 'A tool that turns complex datasets into clear stats and visuals for non-technical stakeholders.',
+    glyph: { big: '1st', small: 'Trustworthy AI Hackathon', art: 'bars' },
+    details:
+      "An open-source analytical tool translating complex datasets into clear summary statistics and visualizations for non-technical stakeholders, built under hackathon time constraints.",
     stack: ['Python', 'Pandas', 'Jupyter'],
-    description:
-      'An open-source analytical tool translating complex datasets into clear summary statistics and visualizations for non-technical stakeholders, built under hackathon time constraints.',
-    github: 'https://github.com/AlekyaKowta/TAI-Hackathon-Riverhouse-Problem5',
-    award: true,
+    links: [{ label: 'View on GitHub', href: 'https://github.com/AlekyaKowta/TAI-Hackathon-Riverhouse-Problem5' }],
   },
   {
+    id: 'food',
+    variant: 'sm',
+    award: 'GeorgeHacks · Best Use of Solana',
     title: 'Resilient Food',
-    kicker: 'GeorgeHacks · Spot Prize, Best Use of Solana',
-    stack: ['Python', 'Google Gemini', 'Solana', 'GeoPandas', 'Twilio', 'OpenStreetMap'],
-    description:
-      'A disaster-resilient food coordination platform connecting local vendors, farmers, and NGOs when infrastructure fails. Real-time SMS alerts fire on USGS/weather triggers, AI market-pulse summaries flag price shocks, digital ration tickets keep economic activity local, and donor transparency is enforced via on-chain Solana receipts.',
-    github: 'https://github.com/AlekyaKowta/GeorgeHacks_Food4All',
-    extraLinks: [{ label: 'Devpost', href: 'https://devpost.com/software/resilientfood' }],
-    award: true,
+    description: 'Disaster-resilient food coordination platform with SMS alerts and on-chain donor receipts.',
+    glyph: { big: '3', small: 'vendors · farmers · NGOs', art: 'hub' },
+    details:
+      "A disaster-resilient food coordination platform connecting local vendors, farmers, and NGOs when infrastructure fails. Real-time SMS alerts fire on USGS/weather triggers, AI market-pulse summaries flag price shocks, digital ration tickets keep economic activity local, and donor transparency is enforced via on-chain Solana receipts.",
+    stack: ['Python', 'Gemini', 'Solana', 'Twilio'],
+    links: [
+      { label: 'View on Devpost', href: 'https://devpost.com/software/resilientfood' },
+      { label: 'GitHub', href: 'https://github.com/AlekyaKowta/GeorgeHacks_Food4All' },
+    ],
   },
   {
+    id: 'traffic',
+    variant: 'sm',
+    label: 'Computer vision',
     title: 'Adaptive Traffic Model Scaling',
-    kicker: 'Computer Vision · ML',
-    stack: ['Python', 'YOLOv8', 'TrafficCAM'],
-    description:
-      'Model scaling analysis for adaptive traffic monitoring, comparing YOLOv8 model sizes on a TrafficCAM subset. Involved extensive cleaning, validation, and preprocessing of large image datasets to train and evaluate detection models for real-world conditions.',
-    github: 'https://github.com/AlekyaKowta/adaptive-traffic-model-scaling',
+    description: 'Compared YOLOv8 model sizes for traffic monitoring.',
+    glyph: { big: 'n · s · m', small: 'YOLOv8 model sizes', art: 'sizes' },
+    details:
+      "Model scaling analysis for adaptive traffic monitoring, comparing YOLOv8 model sizes on a TrafficCAM subset. Involved extensive cleaning, validation, and preprocessing of large image datasets to train and evaluate detection models for real-world conditions.",
+    stack: ['Python', 'YOLOv8'],
+    links: [{ label: 'View on GitHub', href: 'https://github.com/AlekyaKowta/adaptive-traffic-model-scaling' }],
   },
 ];
 
@@ -182,6 +228,17 @@ const navItems = [
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' &&
   !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+function useMediaQuery(query) {
+  const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const onChange = () => setMatches(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, [query]);
+  return matches;
+}
 
 function useTheme() {
   const [theme, setTheme] = useState(
@@ -323,79 +380,307 @@ function Section({ id, index, kanji, title, children }) {
   );
 }
 
-function ProjectCard({ project }) {
-  const body = <ProjectCardBody project={project} />;
-  const classes = ['project-card', project.github && 'is-linked', project.video && 'has-media']
-    .filter(Boolean)
-    .join(' ');
+// Decorative "neuromorphic spike" bars for the RTX card; tall bars are lit
+const SPIKE_HEIGHTS = [18, 34, 12, 62, 20, 8, 44, 90, 26, 14, 52, 30, 10, 72, 22, 40, 16, 84, 28, 12, 56, 36, 20, 68, 14, 46, 24, 96, 18, 38, 10, 58];
 
-  if (!project.video) return <article className={classes}>{body}</article>;
-
+function Spikes() {
   return (
-    <article className={classes}>
-      <div className="project-body">{body}</div>
-      <video
-        className="project-video"
-        controls
-        preload="none"
-        playsInline
-        poster={project.video.poster}
-        aria-label={project.video.label}
-      >
-        <source src={project.video.src} type="video/mp4" />
-      </video>
-    </article>
+    <div className="spikes" aria-hidden="true">
+      {SPIKE_HEIGHTS.map((h, i) => (
+        <i key={i} className={h > 60 ? 'on' : undefined} style={{ '--h': `${h}%` }} />
+      ))}
+    </div>
   );
 }
 
-function ProjectCardBody({ project }) {
+// Small line drawings for the compact cards
+function GlyphArt({ art }) {
+  if (art === 'network')
+    return (
+      <svg viewBox="0 0 120 90" fill="none">
+        <g stroke="currentColor" strokeWidth=".8">
+          <path d="M8 70 L32 40 L58 58 L84 22 L112 46 M32 40 L44 12 L84 22 M58 58 L76 82 L112 46 M8 70 L76 82" />
+        </g>
+        <g fill="currentColor">
+          {[[8, 70], [32, 40], [58, 58], [84, 22], [112, 46], [44, 12], [76, 82]].map(([cx, cy]) => (
+            <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="2.4" />
+          ))}
+        </g>
+        <path className="glyph-hl" d="M8 70 L32 40 L58 58 L84 22" strokeWidth="1.6" />
+      </svg>
+    );
+  if (art === 'bars')
+    return (
+      <svg viewBox="0 0 120 90" fill="none">
+        <g fill="currentColor" opacity=".55">
+          <rect x="10" y="50" width="14" height="36" />
+          <rect x="32" y="30" width="14" height="56" />
+          <rect x="54" y="60" width="14" height="26" />
+          <rect x="76" y="18" width="14" height="68" />
+        </g>
+        <rect className="glyph-fill" x="98" y="6" width="14" height="80" />
+      </svg>
+    );
+  if (art === 'hub')
+    // Three groups linked through one shared platform
+    return (
+      <svg viewBox="0 0 120 90" fill="none" stroke="currentColor" strokeWidth=".9">
+        <path d="M60 45 L18 16 M60 45 L102 16 M60 45 L60 82" />
+        <circle cx="18" cy="16" r="9" />
+        <circle cx="102" cy="16" r="9" />
+        <circle cx="60" cy="82" r="7" />
+        <circle className="glyph-hl" cx="60" cy="45" r="12" strokeWidth="1.5" />
+        <circle className="glyph-fill" cx="60" cy="45" r="4" stroke="none" />
+      </svg>
+    );
   return (
+    <svg viewBox="0 0 120 90" fill="none" stroke="currentColor" strokeWidth=".9">
+      <rect x="6" y="56" width="22" height="22" />
+      <rect x="38" y="42" width="34" height="36" />
+      <rect className="glyph-hl" x="82" y="22" width="32" height="56" strokeWidth="1.5" />
+      <path d="M0 84 H120" opacity=".6" />
+    </svg>
+  );
+}
+
+// Fades cards up as they scroll into view (skipped for reduced motion)
+function useReveal() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    const items = root.querySelectorAll('.reveal');
+    if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
+      items.forEach((el) => el.classList.add('is-visible'));
+      return;
+    }
+    root.classList.add('reveal-ready');
+    const obs = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add('is-visible');
+            obs.unobserve(e.target);
+          }
+        }),
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    );
+    items.forEach((el) => obs.observe(el));
+    return () => obs.disconnect();
+  }, []);
+  return ref;
+}
+
+function Metrics({ metrics }) {
+  return (
+    <div className="metrics">
+      {metrics.map((m) => (
+        <div key={m.label}>
+          {m.from ? (
+            <span className="metric-value shift">
+              <span className="from">{m.from}</span>
+              <span className="to-arrow" aria-hidden="true">→</span>
+              <span>{m.value}</span>
+            </span>
+          ) : (
+            <span className="metric-value">{m.value}</span>
+          )}
+          <span className="metric-label">{m.label}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ProjectCard({ project, index }) {
+  const num = String(index + 1).padStart(2, '0');
+  const titleId = `project-${project.id}`;
+  const isFeature = project.variant === 'feature';
+  const panelId = `details-${project.id}`;
+  const hasDetails = Boolean(project.role || project.details);
+  const [open, setOpen] = useState(false);
+  const isPhone = useMediaQuery('(max-width: 720px)');
+  const triggerRef = useRef(null);
+  const closeRef = useRef(null);
+  const panelRef = useRef(null);
+  const wasOpen = useRef(false);
+
+  // Focus moves into the details when they open and back to the trigger when they close.
+  // preventScroll stops the browser jumping to the half-animated panel.
+  useEffect(() => {
+    if (open) closeRef.current?.focus({ preventScroll: true });
+    else if (wasOpen.current) triggerRef.current?.focus({ preventScroll: true });
+    wasOpen.current = open;
+  }, [open]);
+
+  // Desktop: bring the whole card into view, and let the card grow if the text is longer than it
+  useEffect(() => {
+    if (!open || isPhone || !panelRef.current) return;
+    const panel = panelRef.current;
+    const box = panel.parentElement;
+    if (panel.scrollHeight > box.clientHeight) box.style.minHeight = `${panel.scrollHeight}px`;
+    const navH = document.querySelector('.nav')?.offsetHeight ?? 0;
+    const top = box.getBoundingClientRect().top;
+    if (top < navH + 8) {
+      window.scrollBy({ top: top - navH - 16, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    }
+    return () => {
+      box.style.minHeight = '';
+    };
+  }, [open, isPhone]);
+
+  // Phone: the sheet is the only thing that scrolls while it is open
+  useEffect(() => {
+    if (!open || !isPhone) return;
+    const html = document.documentElement;
+    const prev = html.style.overflow;
+    html.style.overflow = 'hidden';
+    return () => {
+      html.style.overflow = prev;
+    };
+  }, [open, isPhone]);
+
+  const close = () => setOpen(false);
+
+  const detailsContent = (
     <>
-      <div className="project-top">
-        <span className={`project-kicker${project.award ? ' is-award' : ''}`}>
-          {project.award && '★ '}
-          {project.kicker}
-        </span>
-        {project.github && (
-          <span className="project-link" aria-hidden="true">
-            GitHub ↗
-          </span>
-        )}
+      <div className="details-head">
+        <span className="card-num">What I did</span>
+        <button ref={closeRef} type="button" className="details-close" onClick={close} aria-label="Close details">
+          ×
+        </button>
       </div>
-      <h3>
-        {project.github ? (
-          // ::after stretches this link over the whole card
-          <a className="card-link" href={project.github} target="_blank" rel="noreferrer">
-            {project.title}
-          </a>
-        ) : (
-          project.title
-        )}
-      </h3>
-      <p>{project.description}</p>
-      {project.image && (
-        <a className="project-figure" href={project.image.src} target="_blank" rel="noreferrer">
-          <div className="project-figure-frame">
-            <img src={project.image.src} alt={project.image.alt} loading="lazy" />
-          </div>
-          <span>Architecture diagram · click to enlarge ↗</span>
-        </a>
+      <h4 className="details-title">{project.title}</h4>
+      {project.role && (
+        <p className="card-role">
+          <strong>My role: </strong>
+          {project.role}
+        </p>
       )}
-      <ul className="chips">
+      {project.details && <p className="card-more">{project.details}</p>}
+    </>
+  );
+
+  const panelProps = {
+    id: panelId,
+    ref: panelRef,
+    inert: !open,
+    'aria-label': `${project.title}: what I did`,
+    onKeyDown: (e) => e.key === 'Escape' && close(),
+  };
+
+  let panel = null;
+  if (hasDetails && !isPhone) {
+    panel = (
+      <div {...panelProps} role="region" className={`details-panel${open ? ' is-open' : ''}`}>
+        {detailsContent}
+      </div>
+    );
+  }
+  const sheet =
+    hasDetails && isPhone
+      ? createPortal(
+          <>
+            <div className={`details-backdrop${open ? ' is-open' : ''}`} onClick={close} aria-hidden="true" />
+            <div {...panelProps} role="dialog" aria-modal="true" className={`details-sheet${open ? ' is-open' : ''}`}>
+              <div className="sheet-handle" aria-hidden="true" />
+              {detailsContent}
+            </div>
+          </>,
+          document.body
+        )
+      : null;
+
+  const top = (
+    <div className="card-top">
+      <span className="card-num">{isFeature ? `${num} / ${project.label}` : num}</span>
+      {!isFeature && project.award && <span className="award">{project.award}</span>}
+      {!isFeature && !project.award && project.label && <span>{project.label}</span>}
+    </div>
+  );
+
+  const body = (
+    <>
+      {isFeature && project.award && (
+        <p>
+          <span className="award">{project.award}</span>
+        </p>
+      )}
+      <h3 className="card-title" id={titleId}>
+        {project.title}
+      </h3>
+      <p className="card-desc">{project.description}</p>
+      {project.metrics && <Metrics metrics={project.metrics} />}
+      {hasDetails && (
+        <button
+          ref={triggerRef}
+          type="button"
+          className="details-trigger"
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => setOpen(true)}
+        >
+          What I did
+        </button>
+      )}
+      <ul className="tags" aria-label="Tools">
         {project.stack.map((s) => (
           <li key={s}>{s}</li>
         ))}
       </ul>
-      {project.extraLinks && (
-        <div className="card-extra-links">
-          {project.extraLinks.map((l) => (
-            <a key={l.href} href={l.href} target="_blank" rel="noreferrer">
-              {l.label} ↗
-            </a>
-          ))}
+      <div className="card-links">
+        {project.links.map((l) => (
+          <a key={l.href} className="link-u" href={l.href} target="_blank" rel="noreferrer">
+            {l.label} <span className="ext" aria-hidden="true">↗</span>
+            <span className="sr-only"> (opens in new tab)</span>
+          </a>
+        ))}
+      </div>
+    </>
+  );
+
+  if (isFeature) {
+    return (
+      <article className="card card--feature reveal" aria-labelledby={titleId}>
+        <figure className="media">
+          <video controls preload="metadata" playsInline poster={project.video.poster}>
+            <source src={project.video.src} type="video/mp4" />
+          </video>
+          <figcaption>{project.video.caption}</figcaption>
+        </figure>
+        <div className="card-body">
+          {top}
+          {body}
+        </div>
+        {panel}
+        {sheet}
+      </article>
+    );
+  }
+
+  return (
+    <article className={`card card--${project.variant} reveal`} aria-labelledby={titleId}>
+      {top}
+      {project.variant === 'rtx' && <Spikes />}
+      {project.image && (
+        <a className="card-img" href={project.image.src} target="_blank" rel="noreferrer">
+          <img src={project.image.src} alt={project.image.alt} width="1990" height="1480" loading="lazy" />
+          <span>Architecture · click to enlarge ↗</span>
+        </a>
+      )}
+      {project.glyph && (
+        <div className="glyph" aria-hidden="true">
+          <span className="glyph-big">
+            {project.glyph.big}
+            <small>{project.glyph.small}</small>
+          </span>
+          <GlyphArt art={project.glyph.art} />
         </div>
       )}
-    </>
+      {body}
+      {panel}
+      {sheet}
+    </article>
   );
 }
 
@@ -428,6 +713,7 @@ function Typewriter({ text }) {
 
 function App() {
   const [theme, toggleTheme] = useTheme();
+  const projectsRef = useReveal();
 
   return (
     <div className="App">
@@ -559,9 +845,9 @@ function App() {
 
         {/* Projects */}
         <Section id="projects" index={2} kanji="作品" title="Projects">
-          <div className="project-grid">
-            {featuredProjects.map((p) => (
-              <ProjectCard key={p.title} project={p} />
+          <div className="bento" ref={projectsRef}>
+            {featuredProjects.map((p, i) => (
+              <ProjectCard key={p.id} project={p} index={i} />
             ))}
           </div>
 
